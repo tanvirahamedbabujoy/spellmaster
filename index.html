@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tanvir SpellMaster</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    max-width:700px;
+    margin:auto;
+    padding:20px;
+    background:#f4f4f4;
+}
+
+.card{
+    background:white;
+    padding:25px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,.1);
+}
+
+h1{
+    text-align:center;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    font-size:18px;
+}
+
+button{
+    padding:12px 20px;
+    margin-top:10px;
+    cursor:pointer;
+}
+
+.correct{
+    color:green;
+    font-weight:bold;
+}
+
+.wrong{
+    color:red;
+    font-weight:bold;
+}
+
+.stats{
+    margin-top:15px;
+}
+
+#difficultWords{
+    margin-top:20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h1>Tanvir SpellMaster</h1>
+
+<h3>Meaning:</h3>
+<p id="meaning"></p>
+
+<input
+id="answer"
+placeholder="Type the spelling..."
+autocomplete="off"
+/>
+
+<br>
+
+<button onclick="checkAnswer()">Check</button>
+<button onclick="nextWord()">Skip</button>
+
+<p id="result"></p>
+
+<div class="stats">
+<p>Score: <span id="score">0</span></p>
+<p>Correct: <span id="correct">0</span></p>
+<p>Wrong: <span id="wrong">0</span></p>
+</div>
+
+<div id="difficultWords">
+<h3>Difficult Words</h3>
+<ul id="wrongList"></ul>
+</div>
+
+</div>
+
+<script>
+
+const words = [
+
+{
+word:"communication",
+meaning:"Exchange of information"
+},
+
+{
+word:"experience",
+meaning:"Practical knowledge gained through work"
+},
+
+{
+word:"development",
+meaning:"Growth and improvement"
+},
+
+{
+word:"stakeholder",
+meaning:"Person interested in a project"
+},
+
+{
+word:"facilitator",
+meaning:"Person who guides a session"
+},
+
+{
+word:"coordination",
+meaning:"Organizing activities together"
+},
+
+{
+word:"implementation",
+meaning:"Carrying out a plan"
+},
+
+{
+word:"community",
+meaning:"Group of people living or working together"
+},
+
+{
+word:"leadership",
+meaning:"Ability to guide others"
+},
+
+{
+word:"accountability",
+meaning:"Being responsible for actions"
+}
+
+];
+
+let currentWord;
+let score=0;
+let correct=0;
+let wrong=0;
+
+let difficultWords =
+JSON.parse(localStorage.getItem("difficultWords")) || [];
+
+function nextWord(){
+
+currentWord =
+words[Math.floor(Math.random()*words.length)];
+
+document.getElementById("meaning").innerText =
+currentWord.meaning;
+
+document.getElementById("answer").value="";
+
+document.getElementById("result").innerHTML="";
+}
+
+function checkAnswer(){
+
+const answer =
+document.getElementById("answer")
+.value
+.trim()
+.toLowerCase();
+
+if(answer===currentWord.word){
+
+score+=10;
+correct++;
+
+document.getElementById("result").innerHTML=
+'<span class="correct">Correct!</span>';
+
+}else{
+
+wrong++;
+
+document.getElementById("result").innerHTML=
+'<span class="wrong">Wrong!</span><br>Correct spelling: <b>'
++ currentWord.word +
+'</b>';
+
+if(!difficultWords.includes(currentWord.word)){
+difficultWords.push(currentWord.word);
+}
+
+localStorage.setItem(
+"difficultWords",
+JSON.stringify(difficultWords)
+);
+
+renderWrongWords();
+}
+
+updateStats();
+
+setTimeout(nextWord,1500);
+}
+
+function updateStats(){
+
+document.getElementById("score").innerText=score;
+document.getElementById("correct").innerText=correct;
+document.getElementById("wrong").innerText=wrong;
+}
+
+function renderWrongWords(){
+
+const list =
+document.getElementById("wrongList");
+
+list.innerHTML="";
+
+difficultWords.forEach(word=>{
+
+const li=document.createElement("li");
+li.innerText=word;
+list.appendChild(li);
+
+});
+
+}
+
+renderWrongWords();
+nextWord();
+
+</script>
+
+</body>
+</html>
