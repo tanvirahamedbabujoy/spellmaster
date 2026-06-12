@@ -1,95 +1,135 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tanvir SpellMaster</title>
 
 <style>
+
 body{
-    font-family: Arial, sans-serif;
-    max-width:700px;
-    margin:auto;
-    padding:20px;
-    background:#f4f4f4;
+font-family: Arial, sans-serif;
+max-width:800px;
+margin:auto;
+padding:20px;
+background:#f4f4f4;
 }
 
 .card{
-    background:white;
-    padding:25px;
-    border-radius:10px;
-    box-shadow:0 0 10px rgba(0,0,0,.1);
+background:white;
+padding:25px;
+border-radius:12px;
+box-shadow:0 0 15px rgba(0,0,0,.1);
 }
 
 h1{
-    text-align:center;
+text-align:center;
+}
+
+#meaning{
+font-size:22px;
+font-weight:bold;
+color:#333;
 }
 
 input{
-    width:100%;
-    padding:12px;
-    margin-top:10px;
-    font-size:18px;
+width:100%;
+padding:14px;
+font-size:18px;
+margin-top:10px;
+border:1px solid #ccc;
+border-radius:8px;
 }
 
 button{
-    padding:12px 20px;
-    margin-top:10px;
-    cursor:pointer;
+padding:12px 20px;
+margin-top:10px;
+margin-right:10px;
+font-size:16px;
+cursor:pointer;
+border:none;
+border-radius:8px;
+}
+
+.checkBtn{
+background:#0d6efd;
+color:white;
+}
+
+.skipBtn{
+background:#6c757d;
+color:white;
 }
 
 .correct{
-    color:green;
-    font-weight:bold;
+color:green;
+font-weight:bold;
+font-size:20px;
+}
+
+.almost{
+color:orange;
+font-weight:bold;
+font-size:20px;
 }
 
 .wrong{
-    color:red;
-    font-weight:bold;
+color:red;
+font-weight:bold;
+font-size:20px;
 }
 
 .stats{
-    margin-top:15px;
+margin-top:20px;
+padding:10px;
+background:#f8f9fa;
+border-radius:8px;
 }
 
-#difficultWords{
-    margin-top:20px;
+ul{
+padding-left:20px;
 }
+
 </style>
-</head>
 
+</head>
 <body>
 
 <div class="card">
 
 <h1>Tanvir SpellMaster</h1>
 
-<h3>Meaning:</h3>
+<h3>বাংলা অর্থ:</h3>
+
 <p id="meaning"></p>
 
 <input
 id="answer"
-placeholder="Type the spelling..."
+placeholder="English word লিখুন..."
 autocomplete="off"
 />
 
 <br>
 
-<button onclick="checkAnswer()">Check</button>
-<button onclick="nextWord()">Skip</button>
+<button class="checkBtn" onclick="checkAnswer()">Check</button>
+
+<button class="skipBtn" onclick="nextWord()">Skip</button>
 
 <p id="result"></p>
 
 <div class="stats">
-<p>Score: <span id="score">0</span></p>
-<p>Correct: <span id="correct">0</span></p>
-<p>Wrong: <span id="wrong">0</span></p>
+
+<p>🏆 Score: <span id="score">0</span></p>
+
+<p>✅ Correct: <span id="correct">0</span></p>
+
+<p>❌ Wrong: <span id="wrong">0</span></p>
+
 </div>
 
-<div id="difficultWords">
-<h3>Difficult Words</h3>
+<h3>দুর্বল শব্দসমূহ</h3>
+
 <ul id="wrongList"></ul>
-</div>
 
 </div>
 
@@ -97,59 +137,40 @@ autocomplete="off"
 
 const words = [
 
-{
-word:"communication",
-meaning:"Exchange of information"
-},
+{word:"parking",meaning:"গাড়ি রাখার স্থান"},
 
-{
-word:"experience",
-meaning:"Practical knowledge gained through work"
-},
+{word:"communication",meaning:"তথ্য আদান-প্রদান"},
 
-{
-word:"development",
-meaning:"Growth and improvement"
-},
+{word:"development",meaning:"উন্নয়ন"},
 
-{
-word:"stakeholder",
-meaning:"Person interested in a project"
-},
+{word:"community",meaning:"সম্প্রদায়"},
 
-{
-word:"facilitator",
-meaning:"Person who guides a session"
-},
+{word:"leadership",meaning:"নেতৃত্ব"},
 
-{
-word:"coordination",
-meaning:"Organizing activities together"
-},
+{word:"stakeholder",meaning:"প্রকল্পের সাথে সংশ্লিষ্ট ব্যক্তি"},
 
-{
-word:"implementation",
-meaning:"Carrying out a plan"
-},
+{word:"campaign",meaning:"প্রচারাভিযান"},
 
-{
-word:"community",
-meaning:"Group of people living or working together"
-},
+{word:"training",meaning:"প্রশিক্ষণ"},
 
-{
-word:"leadership",
-meaning:"Ability to guide others"
-},
+{word:"volunteer",meaning:"স্বেচ্ছাসেবক"},
 
-{
-word:"accountability",
-meaning:"Being responsible for actions"
-}
+{word:"facilitator",meaning:"সেশন পরিচালনাকারী"},
+
+{word:"evaluation",meaning:"মূল্যায়ন"},
+
+{word:"monitoring",meaning:"পর্যবেক্ষণ"},
+
+{word:"accountability",meaning:"জবাবদিহিতা"},
+
+{word:"partnership",meaning:"অংশীদারিত্ব"},
+
+{word:"proposal",meaning:"প্রস্তাবনা"}
 
 ];
 
 let currentWord;
+
 let score=0;
 let correct=0;
 let wrong=0;
@@ -157,47 +178,121 @@ let wrong=0;
 let difficultWords =
 JSON.parse(localStorage.getItem("difficultWords")) || [];
 
+function levenshtein(a,b){
+
+const matrix=[];
+
+for(let i=0;i<=b.length;i++){
+matrix[i]=[i];
+}
+
+for(let j=0;j<=a.length;j++){
+matrix[0][j]=j;
+}
+
+for(let i=1;i<=b.length;i++){
+
+for(let j=1;j<=a.length;j++){
+
+if(b.charAt(i-1)===a.charAt(j-1)){
+
+matrix[i][j]=matrix[i-1][j-1];
+
+}else{
+
+matrix[i][j]=Math.min(
+
+matrix[i-1][j-1]+1,
+matrix[i][j-1]+1,
+matrix[i-1][j]+1
+
+);
+
+}
+
+}
+
+}
+
+return matrix[b.length][a.length];
+
+}
+
 function nextWord(){
 
-currentWord =
+currentWord=
 words[Math.floor(Math.random()*words.length)];
 
-document.getElementById("meaning").innerText =
+document.getElementById("meaning").innerText=
 currentWord.meaning;
 
 document.getElementById("answer").value="";
 
 document.getElementById("result").innerHTML="";
+
+document.getElementById("answer").focus();
+
 }
 
 function checkAnswer(){
 
-const answer =
+const answer=
 document.getElementById("answer")
 .value
 .trim()
 .toLowerCase();
 
-if(answer===currentWord.word){
+const correctWord=
+currentWord.word.toLowerCase();
+
+const distance=
+levenshtein(answer,correctWord);
+
+if(answer===correctWord){
 
 score+=10;
 correct++;
 
 document.getElementById("result").innerHTML=
-'<span class="correct">Correct!</span>';
+'<div class="correct">✅ Correct! বানান ঠিক আছে।</div>';
 
-}else{
+}
+else if(distance<=2){
 
 wrong++;
 
 document.getElementById("result").innerHTML=
-'<span class="wrong">Wrong!</span><br>Correct spelling: <b>'
-+ currentWord.word +
-'</b>';
+'<div class="almost">⚠️ Almost Correct</div><br>' +
+'তুমি লিখেছো: <b>'+answer+'</b><br>' +
+'সঠিক বানান: <b>'+correctWord+'</b>';
 
-if(!difficultWords.includes(currentWord.word)){
-difficultWords.push(currentWord.word);
+saveWrongWord(correctWord);
+
 }
+else{
+
+wrong++;
+
+document.getElementById("result").innerHTML=
+'<div class="wrong">❌ Wrong</div><br>' +
+'তুমি লিখেছো: <b>'+answer+'</b><br>' +
+'সঠিক বানান: <b>'+correctWord+'</b>';
+
+saveWrongWord(correctWord);
+
+}
+
+updateStats();
+
+setTimeout(nextWord,3000);
+
+}
+
+function saveWrongWord(word){
+
+if(!difficultWords.includes(word)){
+
+difficultWords.push(word);
 
 localStorage.setItem(
 "difficultWords",
@@ -205,11 +300,9 @@ JSON.stringify(difficultWords)
 );
 
 renderWrongWords();
+
 }
 
-updateStats();
-
-setTimeout(nextWord,1500);
 }
 
 function updateStats(){
@@ -217,11 +310,12 @@ function updateStats(){
 document.getElementById("score").innerText=score;
 document.getElementById("correct").innerText=correct;
 document.getElementById("wrong").innerText=wrong;
+
 }
 
 function renderWrongWords(){
 
-const list =
+const list=
 document.getElementById("wrongList");
 
 list.innerHTML="";
@@ -229,12 +323,24 @@ list.innerHTML="";
 difficultWords.forEach(word=>{
 
 const li=document.createElement("li");
+
 li.innerText=word;
+
 list.appendChild(li);
 
 });
 
 }
+
+document
+.getElementById("answer")
+.addEventListener("keypress",function(e){
+
+if(e.key==="Enter"){
+checkAnswer();
+}
+
+});
 
 renderWrongWords();
 nextWord();
